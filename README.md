@@ -6,3 +6,8 @@ along with the corresponding responses.
 # License
 
 MIT
+
+# Usage
+
+    pnpm install
+    ./start-webapp --help

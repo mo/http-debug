@@ -10,5 +10,5 @@ APP_SERVER=webapps
 APP_WORKING_DIR=/opt/http_debug/
 
 rsync -avz -e ssh --progress --exclude deploy.json --exclude node_modules * $APP_USERNAME@$APP_SERVER:$APP_WORKING_DIR
-ssh -t $APP_USERNAME@$APP_SERVER "cd $APP_WORKING_DIR ; npm install"
+ssh -t $APP_USERNAME@$APP_SERVER "cd $APP_WORKING_DIR ; pnpm install"
 #  ; sudo systemctl restart $APP_SERVICE"
