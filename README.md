@@ -9,5 +9,6 @@ MIT
 
 # Usage
 
+    mise install
     pnpm install
     ./start-webapp --help
