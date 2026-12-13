@@ -1,5 +1,5 @@
 import chalk from 'chalk'
-import { Option, program } from 'commander'
+import { Command, EnumType } from '@cliffy/command'
 import http from 'node:http'
 import https from 'node:https'
 
@@ -11,7 +11,7 @@ function bufferToHex(buffer) {
 
 function printBodyBuffer(bodyBuffer) {
   const bodyUtf8 = bodyBuffer.toString('utf8')
-  if ((commander.body === 'text' || commander.body === 'text-maxlen') && /[\x00-\x08\x0E-\x1F]/.test(bodyUtf8)) {
+  if ((options.body === 'text' || options.body === 'text-maxlen') && /[\x00-\x08\x0E-\x1F]/.test(bodyUtf8)) {
     console.log(
       chalk.green(
         `body contains ${chalk.blueBright(
@@ -19,8 +19,8 @@ function printBodyBuffer(bodyBuffer) {
         )} bytes of binary data (re-run with "--body hex" or "--body raw" or "--body printable" to see binary data)`
       )
     )
-  } else if (commander.body === 'text-maxlen') {
-    const bodyMaxLength = Number(commander.bodyMaxLength)
+  } else if (options.body === 'text-maxlen') {
+    const bodyMaxLength = options.bodyMaxLength
     if (bodyBuffer.byteLength > bodyMaxLength) {
       const truncatedBodyBuffer = bodyBuffer.slice(0, bodyMaxLength)
       const truncatedBodyText = truncatedBodyBuffer.toString('utf8')
@@ -34,9 +34,9 @@ function printBodyBuffer(bodyBuffer) {
     } else {
       console.log(chalk.red('"') + chalk.blueBright(bodyUtf8) + chalk.red('"'))
     }
-  } else if (commander.body === 'hex') {
+  } else if (options.body === 'hex') {
     console.log(chalk.blueBright(bufferToHex(bodyBuffer)))
-  } else if (commander.body === 'printable') {
+  } else if (options.body === 'printable') {
     const coloredPrintableBody = bodyBuffer
       .toString('ascii')
       .split('')
@@ -123,17 +123,17 @@ async function readBody(stream) {
 }
 
 async function logAndProxyRequest(req, res) {
-  console.log(`connecting to proxy at: ${commander.targetScheme}: ${commander.targetHost} ${commander.targetPort}`)
+  console.log(`connecting to proxy at: ${options.targetScheme}: ${options.targetHost} ${options.targetPort}`)
   const headers = req.headers
   Object.keys(headers).forEach((key) => {
     if (key.toLowerCase() === 'host') {
-      headers[key] = commander.targetHost
+      headers[key] = options.targetHost
     }
   })
-  const targetReq = (commander.targetScheme == 'http' ? http : https).request({
-    protocol: `${commander.targetScheme}:`,
-    hostname: commander.targetHost,
-    port: commander.targetPort,
+  const targetReq = (options.targetScheme == 'http' ? http : https).request({
+    protocol: `${options.targetScheme}:`,
+    hostname: options.targetHost,
+    port: options.targetPort,
     path: req.url,
     method: req.method,
     headers,
@@ -144,7 +144,7 @@ async function logAndProxyRequest(req, res) {
   targetReq.end()
 
   targetReq.on('error', (err) => {
-    console.log(`ERROR: Could not forward request to ${commander.targetHost}:${commander.targetPort}, details: ${err} `)
+    console.log(`ERROR: Could not forward request to ${options.targetHost}:${options.targetPort}, details: ${err} `)
     res.end()
   })
   targetReq.on('response', async (targetRes) => {
@@ -167,43 +167,36 @@ async function logRequest(req, res) {
   res.end('Request logged.')
 }
 
-program
-  .helpOption('--help', 'display help for command')
-  .option('-c, --cors', 'always return "allow everything" CORS headers')
-  .addOption(
-    new Option('-b, --body [format]', 'body output format')
-      .choices(['text', 'text-maxlen', 'raw', 'hex', 'printable'])
-      .default('text-maxlen')
-  )
-  .option('-m, --body-max-length [byte_length]', 'body max length', 1000)
-  .option('-l, --listen-port [port]', 'listen port', 9191)
-  .option('-h, --target-host [host]', 'proxy target host', 'localhost')
-  .option('-p, --target-port [port]', 'proxy target port')
-  .option('-s, --target-scheme [scheme]', 'proxy target scheme', 'http')
-  .parse(process.argv)
-
-const commander = program.opts()
-
-if (!['http', 'https'].includes(commander.targetScheme)) {
-  console.log(`ERROR: invalid --target-scheme ${commander.targetScheme}`)
-  process.exit(1)
-}
+const { options } = await new Command()
+  .name('http-debug')
+  .description('Log HTTP requests, optionally proxying them to a target server.')
+  .helpOption('--help', 'Show this help.')
+  .type('body', new EnumType(['text', 'text-maxlen', 'raw', 'hex', 'printable']))
+  .type('scheme', new EnumType(['http', 'https']))
+  .option('-c, --cors', 'Always return "allow everything" CORS headers.')
+  .option('-b, --body <format:body>', 'Body output format.', { default: 'text-maxlen' })
+  .option('-m, --body-max-length <byte_length:integer>', 'Body max length.', { default: 1000 })
+  .option('-l, --listen-port <port:integer>', 'Listen port.', { default: 9191 })
+  .option('-h, --target-host <host:string>', 'Proxy target host.', { default: 'localhost' })
+  .option('-p, --target-port <port:integer>', 'Proxy target port.')
+  .option('-s, --target-scheme <scheme:scheme>', 'Proxy target scheme.', { default: 'http' })
+  .parse(process.argv.slice(2))
 
 const server = http.createServer((req, res) => {
-  if (commander.cors) {
+  if (options.cors) {
     addCorsResponseHeaders(req, res)
   }
 
-  if (commander.targetHost && commander.targetPort) {
+  if (options.targetHost && options.targetPort) {
     logAndProxyRequest(req, res)
   } else {
     logRequest(req, res)
   }
 })
 
-server.listen(commander.listenPort, (err) => {
+server.listen(options.listenPort, (err) => {
   if (err) {
-    return console.log(`ERROR: failed to open listen port ${commander.listenPort}, error was: ${err}`)
+    return console.log(`ERROR: failed to open listen port ${options.listenPort}, error was: ${err}`)
   }
-  console.log(`Proxy is listening on port ${commander.listenPort}`)
+  console.log(`Proxy is listening on port ${options.listenPort}`)
 })
