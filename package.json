@@ -2,7 +2,6 @@
   "name": "http-debug",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "eslint": "eslint ."
   },
@@ -10,12 +9,15 @@
   "author": "Martin Olsson <martin@minimum.se> (https://mo.github.io)",
   "license": "MIT",
   "dependencies": {
-    "chalk": "^4.1.0",
-    "commander": "^5.1.0"
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0"
   },
   "devDependencies": {
-    "babel-eslint": "^10.1.0",
-    "eslint": "^7.4.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "type": "module",
+  "main": "index.js"
 }

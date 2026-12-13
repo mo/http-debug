@@ -1,7 +1,7 @@
-const chalk = require('chalk')
-const commander = require('commander')
-const http = require('http')
-const https = require('https')
+import chalk from 'chalk'
+import { Option, program } from 'commander'
+import http from 'node:http'
+import https from 'node:https'
 
 function bufferToHex(buffer) {
   const hexBody = buffer.toString('hex')
@@ -167,20 +167,22 @@ async function logRequest(req, res) {
   res.end('Request logged.')
 }
 
-commander
+program
+  .helpOption('--help', 'display help for command')
   .option('-c, --cors', 'always return "allow everything" CORS headers')
-  .option(
-    '-b, --body [format]',
-    'body output format [text|raw|hex|printable]',
-    /^(text|text-maxlen|raw|hex|printable)$/i,
-    'text-maxlen'
+  .addOption(
+    new Option('-b, --body [format]', 'body output format')
+      .choices(['text', 'text-maxlen', 'raw', 'hex', 'printable'])
+      .default('text-maxlen')
   )
   .option('-m, --body-max-length [byte_length]', 'body max length', 1000)
-  .option('-l, --listen-port [port]', 'listen port', /\d{1,5}/, 9191)
+  .option('-l, --listen-port [port]', 'listen port', 9191)
   .option('-h, --target-host [host]', 'proxy target host', 'localhost')
-  .option('-p, --target-port [port]', 'proxy target port', /\d{1,5}/)
+  .option('-p, --target-port [port]', 'proxy target port')
   .option('-s, --target-scheme [scheme]', 'proxy target scheme', 'http')
   .parse(process.argv)
+
+const commander = program.opts()
 
 if (!['http', 'https'].includes(commander.targetScheme)) {
   console.log(`ERROR: invalid --target-scheme ${commander.targetScheme}`)
