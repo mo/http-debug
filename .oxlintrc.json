@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": { "node": true, "es2024": true },
+  "rules": {
+    "no-unused-vars": ["warn", { "vars": "all", "args": "none", "ignoreRestSiblings": true }],
+    "no-control-regex": "off",
+    "no-console": "off",
+    "no-debugger": "warn"
+  }
+}
