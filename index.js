@@ -15,9 +15,9 @@ function printBodyBuffer(bodyBuffer) {
     console.log(
       chalk.green(
         `body contains ${chalk.blueBright(
-          bodyBuffer.byteLength
-        )} bytes of binary data (re-run with "--body hex" or "--body raw" or "--body printable" to see binary data)`
-      )
+          bodyBuffer.byteLength,
+        )} bytes of binary data (re-run with "--body hex" or "--body raw" or "--body printable" to see binary data)`,
+      ),
     )
   } else if (options.body === 'text-maxlen') {
     const bodyMaxLength = options.bodyMaxLength
@@ -28,8 +28,8 @@ function printBodyBuffer(bodyBuffer) {
         chalk.red('"') +
           chalk.blueBright(truncatedBodyText) +
           chalk.red(
-            `"\n(print-out truncated at ${bodyMaxLength} bytes, use --body-max-length N to adjust truncation limit)`
-          )
+            `"\n(print-out truncated at ${bodyMaxLength} bytes, use --body-max-length N to adjust truncation limit)`,
+          ),
       )
     } else {
       console.log(chalk.red('"') + chalk.blueBright(bodyUtf8) + chalk.red('"'))
